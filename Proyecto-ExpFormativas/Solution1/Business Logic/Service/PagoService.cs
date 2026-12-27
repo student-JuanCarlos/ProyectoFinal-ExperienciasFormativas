@@ -13,13 +13,15 @@ namespace Business_Logic.Service
         private readonly IOrdenPago ordenPagoDB;
         private readonly ISuscripcion suscripcionDB;
         private readonly IUnidadTrabajo _unidadTrabajo;
+        private readonly IOfertaPlan ofertaDB;
 
-        public PagoService(ITransaccion transaccion, IOrdenPago ordenPago,ISuscripcion suscripcion, IUnidadTrabajo unidadTrabajo)
+        public PagoService(ITransaccion transaccion, IOrdenPago ordenPago,ISuscripcion suscripcion, IUnidadTrabajo unidadTrabajo, IOfertaPlan oferta)
         {
             transaccionDB = transaccion;
             ordenPagoDB = ordenPago;
             suscripcionDB = suscripcion;
             _unidadTrabajo = unidadTrabajo;
+            ofertaDB = oferta;
         }
 
         public void ProcesarWebhook(WebhookPagoDTO webhook)
@@ -57,7 +59,7 @@ namespace Business_Logic.Service
                         case EstadoPagoPasarela.Aprobado:
                             orden.Estado = "Confirmado";
                             orden.FechaResolucion = DateTime.Now;
-                            ActivarSuscripcion(orden.suscripcion);
+                            ActivarSuscripcion(orden.suscripcion, orden.ofertaplan.DuracionMeses, orden.ofertaplan.IdTipoPlan);
                             break;
 
                         case EstadoPagoPasarela.Rechazado:
@@ -82,8 +84,10 @@ namespace Business_Logic.Service
             }
         }
 
-        public void ActivarSuscripcion(Suscripcion s)
+        public void ActivarSuscripcion(Suscripcion s, int IdOfertaPlan, int IdTipoPlan)
         {
+            var oferta = ofertaDB.Detalle(IdOfertaPlan);
+
             var hoy = DateOnly.FromDateTime(DateTime.Today);
 
             if (s.Estado == "Activa" && s.FechaVencimiento >= hoy)
@@ -94,8 +98,10 @@ namespace Business_Logic.Service
             {
                 s.Estado = "Activa";
                 s.FechaInicio = hoy;
-                s.FechaVencimiento = hoy.AddMonths(1);
+                s.FechaVencimiento = hoy.AddMonths(oferta.DuracionMeses);
             }
+
+            s.IdTipoPlan = IdTipoPlan;
 
             suscripcionDB.Actualizar(s);
         }

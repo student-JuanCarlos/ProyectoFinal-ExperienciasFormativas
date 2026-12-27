@@ -8,6 +8,6 @@ namespace Business_Logic.Service
 {
     public class PasarelaService : IPasarelaPago
     {
-        public string CrearCheckOut(OrdenPago orden, TipoPlan plan) => "/Suscripcion/Resultado";
+        public string CrearCheckOut(OrdenPago orden, OfertaPlan oferta) => "/Suscripcion/Resultado";
     }
 }

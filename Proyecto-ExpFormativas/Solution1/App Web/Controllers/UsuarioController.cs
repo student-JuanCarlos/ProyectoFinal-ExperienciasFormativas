@@ -107,10 +107,10 @@ namespace App_Web.Controllers
 
             if(usuario.rol.NombreRol == "Administrador")
             {
-                return RedirectToAction("DashBoard", "Usuario");
+                return Json(token);
             }
 
-            return RedirectToAction("Index", "Reserva");
+            return Json(token);
         }
 
         [Authorize(Roles = "Administrador")]

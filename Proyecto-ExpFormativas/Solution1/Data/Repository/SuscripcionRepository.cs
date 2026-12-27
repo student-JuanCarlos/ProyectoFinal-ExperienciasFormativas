@@ -29,6 +29,7 @@ namespace Data.Repository
             suscripcion.Estado = s.Estado;
             suscripcion.FechaInicio = s.FechaInicio;
             suscripcion.FechaVencimiento = s.FechaVencimiento;
+            suscripcion.IdTipoPlan = s.IdTipoPlan;
 
             return _context.SaveChanges();
         }

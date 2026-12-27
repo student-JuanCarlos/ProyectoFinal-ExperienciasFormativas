@@ -36,6 +36,8 @@ namespace Data.Context
         public DbSet<OrdenPago> OrdenPago { get; set; }
         public DbSet<TransaccionWebhook> Transaccion { get ; set; }
 
+        public DbSet<OfertaPlan> OfertaPlan { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -253,6 +255,15 @@ namespace Data.Context
                 entity.HasQueryFilter(dd => dd.IdRestaurante == IdRestauranteActual);
             });
 
+            modelBuilder.Entity<OfertaPlan>(entity =>
+            {
+                entity.ToTable("OfertaPlan");
+                entity.HasKey(o => o.IdOfertaPlan);
+                entity.HasOne(o => o.tipoPlan)
+                       .WithMany()
+                       .HasForeignKey(o => o.IdTipoPlan);
+            });
+
             modelBuilder.Entity<Suscripcion>(entity =>
             {
                 entity.ToTable("Suscripcion", s => s.HasCheckConstraint("CK_ValidationEstatus_Suscripcion", "Estado IN ('Activa', 'Vencida', 'Cancelada', 'Pendiente')"));
@@ -280,7 +291,10 @@ namespace Data.Context
                 entity.HasIndex(o => o.ReferenciaExterna).IsUnique();
                 entity.HasOne(o => o.suscripcion)
                        .WithMany()
-                       .HasForeignKey(o => o.IdSuscripcion);  
+                       .HasForeignKey(o => o.IdSuscripcion);
+                entity.HasOne(o => o.ofertaplan)
+                      .WithMany()
+                      .HasForeignKey(o => o.IdOfertaPlan);
             });
 
             modelBuilder.Entity<TransaccionWebhook>(entity =>

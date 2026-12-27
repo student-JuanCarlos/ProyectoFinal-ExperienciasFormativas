@@ -91,6 +91,8 @@ namespace Business_Logic.Inyeccion
 
             services.AddScoped<PagoService>();
 
+            services.AddScoped<IOfertaPlan, OfertaPlanRepository>();
+            services.AddScoped<OfertaPlanService>();
             
 
         }

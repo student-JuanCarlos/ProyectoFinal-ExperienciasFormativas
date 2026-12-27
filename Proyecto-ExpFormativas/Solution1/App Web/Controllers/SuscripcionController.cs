@@ -28,11 +28,11 @@ namespace App_Web.Controllers
         }
 
         [HttpPost]
-        public IActionResult Suscribirse(int IdPlan)
+        public IActionResult Suscribirse(int IdOfertaPlan)
         {
             try
             {
-                var urlPago = _suscripcionService.IniciarSuscripcion(IdRestaurante, IdPlan);
+                var urlPago = _suscripcionService.IniciarSuscripcion(IdRestaurante, IdOfertaPlan);
 
                 return Redirect(urlPago);
             }

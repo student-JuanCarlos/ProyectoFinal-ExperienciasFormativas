@@ -8,7 +8,7 @@ namespace Data.Infraestructure
     public interface IPasarelaPago
     {
 
-        public string CrearCheckOut(OrdenPago orden, TipoPlan plan);
+        public string CrearCheckOut(OrdenPago orden, OfertaPlan oferta);
 
     }
 }

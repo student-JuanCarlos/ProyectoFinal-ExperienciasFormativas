@@ -25,5 +25,9 @@ namespace Entities
 
         public Suscripcion suscripcion { get; set; }
 
+        public int IdOfertaPlan {  get; set; }
+
+        public OfertaPlan ofertaplan {  get; set; }
+
     }
 }

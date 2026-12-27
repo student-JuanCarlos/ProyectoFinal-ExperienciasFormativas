@@ -14,12 +14,15 @@ namespace Business_Logic.Service
         private readonly ITipoPlan planDB;
         private readonly IPasarelaPago pasarela;
 
-        public SuscripcionService(ISuscripcion service, IOrdenPago orden, ITipoPlan plan, IPasarelaPago pasarelaservice)
+        private readonly IOfertaPlan ofertaDB;
+
+        public SuscripcionService(ISuscripcion service, IOrdenPago orden, ITipoPlan plan, IPasarelaPago pasarelaservice, IOfertaPlan oferta)
         {
             suscripcionDB = service;
             ordenDB = orden;
             planDB = plan;
             pasarela = pasarelaservice;
+            ofertaDB = oferta;
         }
 
         public int Actualizar(Suscripcion s)
@@ -42,27 +45,27 @@ namespace Business_Logic.Service
             return suscripcionDB.ObtenerActivaPorRestaurante(idRestaurante);
         }
 
-        public string IniciarSuscripcion(int IdRestaurante, int IdTipoPlan)
+        public string IniciarSuscripcion(int IdRestaurante, int IdOfertaPlan)
         {
-            var plan = planDB.Detalle(IdTipoPlan);
+            var oferta = ofertaDB.Detalle(IdOfertaPlan);
 
-            if (plan == null || !plan.Estado)
+            if (oferta == null || !oferta.Estado)
             {
                 throw new InvalidOperationException("El plan no esta disponible");
             }
 
-            var orden = ordenDB.ObtenerPendienteReciente(IdRestaurante, IdTipoPlan);
+            var orden = ordenDB.ObtenerPendienteReciente(IdRestaurante, oferta.IdTipoPlan);
 
             if (orden == null)
             {
                 var suscripcion = suscripcionDB.ObtenerActivaPorRestaurante(IdRestaurante);
 
-                if (suscripcion != null && suscripcion.IdTipoPlan != IdTipoPlan)
+                if (suscripcion != null && suscripcion.IdTipoPlan != oferta.IdTipoPlan)
                 {
                     throw new InvalidOperationException("Para cambiar el plan contacta a soporte"); //por cambiar
                 }
 
-                var sub_Actual = suscripcion ?? suscripcionDB.ObtenerPendiente(IdRestaurante, IdTipoPlan); //usa o su sub actual activa o la que se genera
+                var sub_Actual = suscripcion ?? suscripcionDB.ObtenerPendiente(IdRestaurante, oferta.IdTipoPlan); //usa o su sub actual activa o la que se genera
                                                                                                            //cuando se entra, no se clona sin ser necesario
 
                 if (sub_Actual == null) //cliente nuevo o suscripcion nueva
@@ -76,7 +79,7 @@ namespace Business_Logic.Service
                         FechaVencimiento = hoy.AddMonths(1),
                         RenovacionAutomatica = false,
                         IdRestaurante = IdRestaurante,
-                        IdTipoPlan = IdTipoPlan,
+                        IdTipoPlan = oferta.IdTipoPlan,
                     };
 
                     suscripcionDB.Agregar(sub_Actual);
@@ -84,12 +87,13 @@ namespace Business_Logic.Service
 
                 orden = new OrdenPago()
                 {
-                    Monto = plan.PrecioMensual,
+                    Monto = oferta.Precio,
                     Moneda = "PEN",
                     Estado = "Pendiente",
                     FechaCreacion = DateTime.Now,
                     ReferenciaExterna = Guid.NewGuid().ToString(),
-                    IdSuscripcion = sub_Actual.IdSuscripcion
+                    IdSuscripcion = sub_Actual.IdSuscripcion,
+                    IdOfertaPlan = oferta.IdOfertaPlan,
                 };
 
                 ordenDB.Agregar(orden);
@@ -97,7 +101,7 @@ namespace Business_Logic.Service
 
             try
             {
-                return pasarela.CrearCheckOut(orden, plan);
+                return pasarela.CrearCheckOut(orden, oferta);
             }
             catch
             {

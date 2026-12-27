@@ -154,6 +154,14 @@ CREATE TABLE DetalleDescuento(
 	IdRestaurante INT NOT NULL DEFAULT 1 FOREIGN KEY REFERENCES Restaurante (IdRestaurante)
 );
 
+CREATE TABLE OfertaPlan(
+    IdOfertaPlan INT IDENTITY(1,1) PRIMARY KEY,
+    DuracionMeses INT NOT NULL,
+    Precio DECIMAL(10,2) NOT NULL,
+    Estado BIT NOT NULL,
+    IdTipoPlan INT NOT NULL FOREIGN KEY REFERENCES TipoPlan(IdTipoPlan) 
+);
+
 CREATE TABLE Suscripcion(
 	IdSuscripcion INT IDENTITY(1, 1) PRIMARY KEY,
 	Estado VARCHAR(50) NOT NULL CHECK(Estado IN ('Pendiente', 'Activa', 'Vencida', 'Cancelada')),
@@ -161,7 +169,7 @@ CREATE TABLE Suscripcion(
 	FechaVencimiento DATE NOT NULL,
 	RenovacionAutomatica BIT DEFAULT 0 NOT NULL,
 	IdRestaurante INT NOT NULL FOREIGN KEY REFERENCES Restaurante(IdRestaurante),
-	IdTipoPlan INT NOT NULL FOREIGN KEY REFERENCES TipoPlan(IdTipoPlan),
+	IdTipoPlan INT NOT NULL FOREIGN KEY REFERENCES TipoPlan(IdTipoPlan)
 );
 
 CREATE TABLE OrdenPago(
@@ -172,7 +180,8 @@ CREATE TABLE OrdenPago(
 	FechaCreacion DATETIME NOT NULL DEFAULT GETDATE(),
 	FechaResolucion DATETIME NULL,
 	ReferenciaExterna VARCHAR(155) NULL,
-	IdSuscripcion INT NOT NULL FOREIGN KEY REFERENCES Suscripcion(IdSuscripcion)
+	IdSuscripcion INT NOT NULL FOREIGN KEY REFERENCES Suscripcion(IdSuscripcion),
+	IdOfertaPlan INT NOT NULL FOREIGN KEY REFERENCES OfertaPlan(IdOfertaPlan)
 ); 
 
 CREATE TABLE TransaccionWebhook(
@@ -182,7 +191,7 @@ CREATE TABLE TransaccionWebhook(
 	Payload VARCHAR(MAX) NOT NULL,
 	Estado BIT NOT NULL, --PROCESADO / NO PROCESADO
 	FechaRecibido DATETIME NOT NULL,
-	IdOrdenPago INT NULL FOREIGN KEY REFERENCES OrdenPago(IdOrdenPago),
+	IdOrdenPago INT NULL FOREIGN KEY REFERENCES OrdenPago(IdOrdenPago)
 ); 
 ------------------------------------
 --------SP DE Mesa
@@ -436,6 +445,10 @@ INSERT INTO Restaurante (NombreRestaurante, Email) VALUES ('Norkys', 'norkys@gma
 INSERT INTO TipoPlan (NombrePlan, PrecioMensual, Estado) VALUES ('Free', 0, 1)
 INSERT INTO TipoPlan (NombrePlan, PrecioMensual, Estado) VALUES ('Pro', 50, 1)
 INSERT INTO TipoPlan (NombrePlan, PrecioMensual, Estado) VALUES ('Max', 150, 1)
+
+INSERT INTO TipoPlan(NombrePlan, PrecioMensual, Estado) VALUES ('Pro', 20.00, 1);
+
+INSERT INTO OfertaPlan(DuracionMeses, Precio, Estado, IdTipoPlan) VALUES (1, 20.00, 1, 1); -- Pro mensual
 ------------------------------------
 --------SELECTS
 ------------------------------------
@@ -455,6 +468,10 @@ SELECT * FROM Categoria;
 SELECT * FROM Platillo;
 SELECT * FROM Restaurante;
 SELECT * FROM TipoPlan;
+SELECT * FROM Suscripcion; 
+SELECT * FROM OrdenPago; 
+SELECT * FROM TransaccionWebhook; 
+SELECT * FROM OfertaPlan;
 ------------------------------------
 --------INDICES
 ------------------------------------

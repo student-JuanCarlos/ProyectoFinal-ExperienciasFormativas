@@ -56,6 +56,7 @@ namespace Data.Repository
             return _context.OrdenPago
                            .AsNoTracking()
                            .Include(o => o.suscripcion)
+                           .Include(o => o.ofertaplan)
                            .FirstOrDefault(o => o.ReferenciaExterna == referencia);
         }
         
